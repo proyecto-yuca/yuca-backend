@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_28_130001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_105044) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -67,6 +67,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_28_130001) do
     t.string "dueno_tipo_documento", null: false
     t.string "estado", default: "activo", null: false
     t.date "fecha_registro", null: false
+    t.boolean "iot_enabled", default: false, null: false
+    t.string "iot_token"
     t.string "municipio", null: false
     t.string "nombre", null: false
     t.jsonb "puntos_ubicacion", default: [], null: false

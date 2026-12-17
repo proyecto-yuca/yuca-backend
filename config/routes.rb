@@ -39,6 +39,7 @@ Rails.application.routes.draw do
       resources :fincas, only: %i[index show create update] do
         member do
           patch :estado
+          patch :iot_toggle
         end
 
         resources :cultivos, only: %i[index show create update destroy]

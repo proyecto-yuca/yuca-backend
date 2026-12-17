@@ -31,6 +31,7 @@ class Finca < ApplicationRecord
             :dueno_email, :dueno_telefono, presence: true
   validates :dueno_tipo_documento, inclusion: { in: TIPOS_DOCUMENTO }
   validates :dueno_email, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :iot_token, length: { maximum: 500 }, allow_blank: true
   validate :cultivos_dentro_del_poligono, if: :puntos_ubicacion_changed?
 
   before_create :set_fecha_registro

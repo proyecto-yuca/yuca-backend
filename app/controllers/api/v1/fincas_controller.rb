@@ -3,8 +3,8 @@ module Api
     class FincasController < BaseController
       before_action -> { require_permiso(:fincas, :ver) },      only: [ :index, :show ]
       before_action -> { require_permiso(:fincas, :crear) },    only: [ :create ]
-      before_action -> { require_permiso(:fincas, :editar) },   only: [ :update, :estado ]
-      before_action :set_finca, only: [ :show, :update, :estado ]
+      before_action -> { require_permiso(:fincas, :editar) },   only: [ :update, :estado, :iot_toggle ]
+      before_action :set_finca, only: [ :show, :update, :estado, :iot_toggle ]
 
       # GET /api/v1/fincas
       def index
@@ -64,6 +64,23 @@ module Api
         render json: { errors: e.record.errors }, status: :unprocessable_entity
       end
 
+      # PATCH /api/v1/fincas/:id/iot_toggle
+      def iot_toggle
+        return render json: { error: "Token IoT no configurado" }, status: :unprocessable_entity unless @finca.iot_token.present?
+
+        action = @finca.iot_enabled? ? 'off' : 'on'
+        result = IotCommandService.send_command(@finca.iot_token, action)
+
+        unless result[:ok]
+          return render json: { error: result[:error] }, status: :bad_gateway
+        end
+
+        @finca.update!(iot_enabled: !@finca.iot_enabled)
+        render json: serialize_finca(@finca)
+      rescue ActiveRecord::RecordInvalid => e
+        render json: { errors: e.record.errors }, status: :unprocessable_entity
+      end
+
       private
 
       def set_finca
@@ -74,7 +91,7 @@ module Api
 
       def finca_params
         params.require(:finca).permit(
-          :nombre, :descripcion, :area,
+          :nombre, :descripcion, :area, :iot_token, :iot_enabled,
           puntos_ubicacion: [ :lat, :lng ],
           ubicacion: [ :departamento, :municipio, :vereda, :coordenadas, :direccion ],
           dueno:     [ :nombre, :tipoDocumento, :numeroDocumento, :email, :telefono, :direccion ]
@@ -129,7 +146,9 @@ module Api
             direccion:       finca.dueno_direccion
           },
           estado:        finca.estado,
-          fechaRegistro: finca.fecha_registro.to_s
+          fechaRegistro: finca.fecha_registro.to_s,
+          iotToken:      finca.iot_token,
+          iotEnabled:    finca.iot_enabled
         }
       end
     end
