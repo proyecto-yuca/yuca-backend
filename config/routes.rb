@@ -62,6 +62,10 @@ Rails.application.routes.draw do
       namespace :iot do
         post "lecturas_sensor/sync", to: "lecturas_sync#create"
       end
+
+      namespace :public do
+        get "finca/:finca_id/bomba", to: "bombas#show"
+      end
     end
   end
 

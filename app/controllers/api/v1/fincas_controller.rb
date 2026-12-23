@@ -91,7 +91,7 @@ module Api
 
       def finca_params
         params.require(:finca).permit(
-          :nombre, :descripcion, :area, :iot_token, :iot_enabled,
+          :nombre, :descripcion, :area,
           puntos_ubicacion: [ :lat, :lng ],
           ubicacion: [ :departamento, :municipio, :vereda, :coordenadas, :direccion ],
           dueno:     [ :nombre, :tipoDocumento, :numeroDocumento, :email, :telefono, :direccion ]
@@ -147,7 +147,6 @@ module Api
           },
           estado:        finca.estado,
           fechaRegistro: finca.fecha_registro.to_s,
-          iotToken:      finca.iot_token,
           iotEnabled:    finca.iot_enabled
         }
       end
