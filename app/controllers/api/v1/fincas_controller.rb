@@ -66,15 +66,6 @@ module Api
 
       # PATCH /api/v1/fincas/:id/iot_toggle
       def iot_toggle
-        return render json: { error: "Token IoT no configurado" }, status: :unprocessable_entity unless @finca.iot_token.present?
-
-        action = @finca.iot_enabled? ? 'off' : 'on'
-        result = IotCommandService.send_command(@finca.iot_token, action)
-
-        unless result[:ok]
-          return render json: { error: result[:error] }, status: :bad_gateway
-        end
-
         @finca.update!(iot_enabled: !@finca.iot_enabled)
         render json: serialize_finca(@finca)
       rescue ActiveRecord::RecordInvalid => e
